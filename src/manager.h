@@ -8,9 +8,10 @@
 #include <mutex>
 #include <queue>
 #include <thread>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
-#include <tuple>
+
 #include "download.h"
 
 class DownloadManager {
@@ -22,17 +23,14 @@ class DownloadManager {
     std::unordered_map<int, std::shared_ptr<Download>> store;
     std::array<std::thread, 3> workers;
     std::atomic<bool> running = true;
-    
-
 
    public:
-   struct snapshotEntry{
-        int id; 
+    struct snapshotEntry {
+        int id;
         std::string url;
         std::string status;
         cpr::cpr_off_t dlTotal;
         cpr::cpr_off_t dlSoFar;
-
     };
     ~DownloadManager() {
         for (auto& [name, age] : this->store) {
@@ -57,13 +55,12 @@ class DownloadManager {
             if (this->running == false) {
                 std::shared_ptr<Download> d(nullptr);
                 return d;
-            } 
+            }
         }
-        
-                std::shared_ptr<Download> d = q.front();
-                q.pop();
-                return d;
-          
+
+        std::shared_ptr<Download> d = q.front();
+        q.pop();
+        return d;
     }
 
     DownloadManager() {
@@ -103,16 +100,17 @@ class DownloadManager {
         cv.notify_one();
     }
 
-    std::vector<snapshotEntry> getSnapshot(){
+    std::vector<snapshotEntry> getSnapshot() {
         std::unique_lock<std::mutex> lockTh(mapMutex);
         std::vector<snapshotEntry> output;
-        for (auto& [num, dwnl]: this->store){
+        for (auto& [num, dwnl] : this->store) {
             snapshotEntry placeHolder;
-            std::tuple<int, std::string, std::string, std::string, cpr::cpr_off_t, cpr::cpr_off_t> placeTwo = (*dwnl).getSnapshot();
+            std::tuple<int, std::string, std::string, std::string, cpr::cpr_off_t, cpr::cpr_off_t>
+                placeTwo = (*dwnl).getSnapshot();
             placeHolder.id = std::get<0>(placeTwo);
             placeHolder.status = std::get<2>(placeTwo);
             placeHolder.url = std::get<3>(placeTwo);
-            
+
             placeHolder.dlTotal = std::get<5>(placeTwo);
             placeHolder.dlSoFar = std::get<4>(placeTwo);
 
@@ -121,5 +119,15 @@ class DownloadManager {
         return output;
     }
 
-    
+    bool cancelSpecificDownload(int i) {
+        std::unique_lock<std::mutex> lock(mapMutex);
+        auto found = this->store.find(i);
+        
+        if (found != store.end()) {
+            found->second->cancelDownload();
+
+            return true;
+        } 
+        return false;
+    }
 };
