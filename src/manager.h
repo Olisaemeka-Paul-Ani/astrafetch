@@ -124,6 +124,7 @@ class DownloadManager {
         auto found = this->store.find(i);
         
         if (found != store.end()) {
+            found->second->setStatus("Download Cancelled");
             found->second->cancelDownload();
 
             return true;

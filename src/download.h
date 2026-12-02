@@ -71,6 +71,9 @@ class Download {
     }
 
     void download() {
+        if (this->getStatus() == "Download Cancelled"){
+            return;
+        }
         std::string par = "Download In progress";
         this->setStatus(par);
         std::ofstream file(this->fileName, std::ios::binary);
