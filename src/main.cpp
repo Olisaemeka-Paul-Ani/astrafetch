@@ -89,19 +89,26 @@ int main() {
             }
             if (p.first == "quit") {
                 state = loopState::Quit;
-            } else if (p.first == "cancel") {
+            } 
+            else if (p.first == "cancel") {
                 try{
-                int id = std::stoi(p.second);
-                bool output = manager.cancelSpecificDownload(id);
-                if (output == true){
-                    std::cout<<"Cancellation for download"<<id<<"successful"<<std::endl;
-                }else{
-                    std::cout<<"Cancellation for download"<<id<<"failed"<<std::endl;
+                    int id = std::stoi(p.second);
+                    if (id < 0){
+                        throw std::out_of_range("No negative value exists as id");
+                    }
+                    bool output = manager.cancelSpecificDownload(id);
+                    if (output == true){
+                        std::cout<<"Cancellation for download"<<id<<"successful"<<std::endl;
+                    }
+                    else{
+                        std::cout<<"Cancellation for download"<<id<<"failed"<<std::endl;
+                    }
                 }
-            }catch(const std::invalid_argument &e){
-                    std::cerr<<"Invalid argument:"<<e.what()<<std::endl;
-                }catch(const std::out_of_range &e){
-                    std::cerr<<"Out of range"<<e.what()<<std::endl;
+                catch(const std::invalid_argument &e){
+                    std::cerr<<"Invalid argument: "<<e.what()<<std::endl;
+                }
+                catch(const std::out_of_range &e){
+                    std::cerr<<"Out of range: "<<e.what()<<std::endl;
                 }
 
             }
@@ -119,7 +126,8 @@ int main() {
                                   << overview[i].url << " "
                                   << "Download status: " << overview[i].status << " "
                                   << "Progress: " << overview[i].dlSoFar << "bytes" << std::endl;
-                    } else {
+                    } 
+                    else {
                         std::cout << "Download id: " << overview[i].id << " " << "Download url "
                                   << overview[i].url << " "
                                   << "Download status: " << overview[i].status << " "
