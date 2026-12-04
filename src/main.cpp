@@ -72,7 +72,8 @@ int main() {
 
         else if (input == "") {
             continue;
-        } else {
+        } 
+        else {
             std::string word;
             std::pair<std::string, std::string> p = {"", ""};
             std::stringstream ss(input);
@@ -87,7 +88,11 @@ int main() {
                     p.second = word;
                 }
             }
-            if (p.first == "quit") {
+
+             if (wrongComand) {
+                std::cout << "Invalid command: Too many arguments" << std::endl;
+            }
+            else if (p.first == "quit") {
                 state = loopState::Quit;
             } 
             else if (p.first == "cancel") {
@@ -113,9 +118,7 @@ int main() {
 
             }
 
-            else if (wrongComand) {
-                std::cout << "Invalid command: Too many arguments" << std::endl;
-            } else if (p.first == "list") {
+             else if (p.first == "list") {
                 std::cout << "Snapshot requested" << std::endl;
                 std::vector<DownloadManager::snapshotEntry> overview = manager.getSnapshot();
 
