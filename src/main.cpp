@@ -88,15 +88,20 @@ int main() {
                     p.second = word;
                 }
             }
-
+            
              if (wrongComand) {
                 std::cout << "Invalid command: Too many arguments" << std::endl;
             }
+            
             else if (p.first == "quit") {
                 state = loopState::Quit;
             } 
             else if (p.first == "cancel") {
+                
                 try{
+                    if (p.second.empty()){
+                        throw std::invalid_argument("Please use cancel command with id");
+                    }
                     int id = std::stoi(p.second);
                     if (id < 0){
                         throw std::out_of_range("No negative value exists as id");
