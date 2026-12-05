@@ -108,10 +108,10 @@ int main() {
                     }
                     bool output = manager.cancelSpecificDownload(id);
                     if (output == true){
-                        std::cout<<"Cancellation for download"<<id<<"successful"<<std::endl;
+                        std::cout<<"Cancellation for download "<<id<<" successful"<<std::endl;
                     }
                     else{
-                        std::cout<<"Cancellation for download"<<id<<"failed"<<std::endl;
+                        std::cout<<"Cancellation for download "<<id<<" failed"<<std::endl;
                     }
                 }
                 catch(const std::invalid_argument &e){
